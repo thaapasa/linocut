@@ -22,6 +22,12 @@ no ready-made packages for older ones.
 uv tool install git+https://github.com/thaapasa/linocut
 ```
 
+Or, to install it with [mise](https://mise.jdx.dev/), which also uses uv:
+
+```sh
+mise use -g pipx:thaapasa/linocut
+```
+
 To run Linocut once without installing it:
 
 ```sh
