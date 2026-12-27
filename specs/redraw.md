@@ -25,13 +25,16 @@ defaults.
 - [x] The first path is the silhouette of the image in the color of the first layer. After it comes
       one path for each other layer, in the order of the config.
 - [x] A layer whose color isn't in the image gets no path.
-- [x] Each path has the class `c-<name>` with the name of its layer, and the fill of the layer.
+- [x] Each path has the class `c-<name>` with the name of its layer, and the color of the layer. The
+      minifying can write the color another way, such as `red`, or leave out black, which is the
+      default.
 - [x] The `viewBox`, the width and the height of the SVG are the size of the source.
 - [x] A fill reaches under the fills above it, so that no seam shows between them.
 - [x] A layer with `covers` lies completely under the layers that it names.
 - [x] Thin seams between fills and small patches go to the fills around them.
-- [x] With `lines`, each line inside the outline is its own path, after the fills. It has the class
-      and the color of the first layer, and the fills close under it.
+- [x] With `lines`, each line inside the outline is its own path, after the fills, if it is within
+      the limits that the `lines` settings give. It has the class and the color of the first layer,
+      and the fills close under it.
 - [x] On the edges in `openEdges`, the shapes run past the frame and get no outline.
 - [x] The SVG is minified with [SVGO](cli.md), unless `minify` is `false`. The minifying never
       merges paths or changes ids.

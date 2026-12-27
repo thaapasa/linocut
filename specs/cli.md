@@ -26,7 +26,3 @@ How Linocut is installed, and what its commands have in common.
 - [x] An error that the user can fix, such as a missing file, an image that can't be read or bad
       JSON, prints one line to stderr. The command exits with a code other than 0 and shows no
       traceback.
-
-## Open questions
-
-- Should Linocut also be published on PyPI?

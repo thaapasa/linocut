@@ -37,8 +37,8 @@ sizes are in pixels of the output unless the line says otherwise.
   alphamax      The corner threshold of Potrace. Higher means rounder (1.1).
   opttolerance  The curve tolerance of Potrace. Higher means fewer nodes (1.5).
   openEdges     The edges of the frame that the image runs off, such as
-                ["left", "right", "bottom"] for a background layer. Without
-                it, the edge of the frame gets an outline. The paths reach past
+                ["left", "right", "bottom"] for a landscape. Without it,
+                the edge of the frame gets an outline. The paths reach past
                 the frame there, and the viewBox hides it.
   pad           How far past an open edge the paths reach (24).
   minify        Minify the SVG with SVGO (true). The paths and their classes
