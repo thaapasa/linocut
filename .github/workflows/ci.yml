@@ -11,6 +11,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Fail if uv.lock doesn't match pyproject.toml, instead of updating it.
+      UV_LOCKED: "1"
     steps:
       - uses: actions/checkout@v7
       # Runs mise install, which also installs the Python packages.
