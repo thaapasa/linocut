@@ -12,3 +12,4 @@ __pycache__/
 *.local.md
 *.local.toml
 .claude/settings.local.json
+.mcp.json
