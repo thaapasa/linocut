@@ -14,7 +14,7 @@ How Linocut is installed, and what its commands have in common.
 ## SVGO
 
 - [x] Linocut minifies with the `svgo` command from `PATH`.
-- [ ] If `svgo` is missing, `redraw` and `trace` still write the SVG and succeed. A note on stderr
+- [x] If `svgo` is missing, `redraw` and `trace` still write the SVG and succeed. A note on stderr
       says that the SVG is not minified and how to install SVGO.
 - [x] An SVGO config in the current folder doesn't change the result.
 
