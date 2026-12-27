@@ -24,8 +24,9 @@ The CI workflow runs the same checks. Run them before you commit.
 
 ## Rules
 
-- Existing configs must keep working and give the same drawing. Don't rename a setting, change a
-  default or change the classes of the paths without asking.
+- Ask the user before you change the config format, a default or the classes of the paths.
+  `specs/redraw.md` promises that configs keep giving the same drawing.
+- If `tests/test_same_drawing.py` fails, find out why before you change its expected numbers.
 - The settings of a redraw are documented in `REFERENCE` in `src/linocut/config.py`, which
   `linocut redraw --help` shows. Update it with the code, and don't repeat the list in other docs.
 - For a problem that the user can fix, raise `LinocutError` with a message on one line that names

@@ -233,14 +233,17 @@ def test_images_that_an_svg_links_to(cli):
 def test_other_pixel_formats(cli, kind):
     img = np.full((40, 40, 3), 255, np.uint8)
     img[:10] = 0
+    img[25:] = 128
     if kind == "gray":
         img = img[:, :, 0]
     if kind == "16-bit":
-        img = img.astype(np.uint16) * 257
+        img = img.astype(np.uint16) * 256 + 200
     cv2.imwrite("face.png", img)
-    redraw(cli, layers=[{"name": "ink", "color": "#000000"}, {"name": "paper", "color": "#ffffff"}])
-    assert classes() == ["c-ink", "c-paper"]
-    assert_color(render("face.svg", 40)[25, 20], "#ffffff")
+    layers = [("ink", "#000000"), ("paper", "#ffffff"), ("gray", "#808080")]
+    redraw(cli, layers=[{"name": name, "color": color} for name, color in layers])
+    assert classes() == ["c-ink", "c-paper", "c-gray"]
+    assert_color(render("face.svg", 40)[18, 20], "#ffffff")
+    assert_color(render("face.svg", 40)[32, 20], "#808080")
 
 
 def test_debug_writes_the_labels(cli):

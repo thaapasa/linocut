@@ -107,23 +107,19 @@ def remove_seams(label, n, sil, min_line):
 
 def remove_patches(label, n, min_area):
     """Gives small patches the most common layer around them."""
-    # A patch can turn into a part of another small patch, so go around again.
-    for _ in range(3):
-        changed = False
-        for i in range(n):
-            comp, found = components(label == i, connectivity=8)
-            for k, x, y, w, h, area in found:
-                if area >= min_area:
-                    continue
-                box = np.s_[max(0, y - 1) : y + h + 1, max(0, x - 1) : x + w + 1]
-                patch = comp[box] == k
-                around = label[box][ring_around(patch)]
-                around = around[around >= 0]
-                if len(around):
-                    label[box][patch] = np.bincount(around, minlength=n).argmax()
-                    changed = True
-        if not changed:
-            break
+    # One round is enough. A patch that goes to a lower layer joins an area that
+    # is already large enough, and the higher layers are still to come.
+    for i in range(n):
+        comp, found = components(label == i, connectivity=8)
+        for k, x, y, w, h, area in found:
+            if area >= min_area:
+                continue
+            box = np.s_[max(0, y - 1) : y + h + 1, max(0, x - 1) : x + w + 1]
+            patch = comp[box] == k
+            around = label[box][ring_around(patch)]
+            around = around[around >= 0]
+            if len(around):
+                label[box][patch] = np.bincount(around, minlength=n).argmax()
 
 
 def split_lines(label, n, sil, opts, scale):

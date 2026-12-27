@@ -16,6 +16,9 @@ defaults.
 - [x] `recolor` gives new fills to paths of an SVG source, by the numbers that
       [`linocut paths`](helpers.md) shows.
 - [x] Redrawing the same source with the same config gives the same SVG.
+- [x] A config keeps giving the same drawing in later versions of Linocut. The notation in the SVG
+      and tiny details can change with the versions of SVGO and OpenCV. A change that breaks this is
+      possible, but only as a deliberate decision.
 
 ## Output
 
