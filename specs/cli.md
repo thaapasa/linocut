@@ -9,7 +9,7 @@ How Linocut is installed, and what its commands have in common.
       installing it.
 - [ ] Linocut works on Python 3.12 and later, from any folder. Rendering and tracing need no other
       programs.
-- [ ] `linocut --version` prints the version. `--help` works for `linocut` and for every command.
+- [x] `linocut --version` prints the version. `--help` works for `linocut` and for every command.
 
 ## SVGO
 

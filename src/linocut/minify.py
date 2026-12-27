@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from linocut.errors import LinocutError
+from linocut.files import read_text
 
 INSTALL = "To install it, run: npm install -g svgo"
 
@@ -63,3 +64,18 @@ def minify_output(path, config):
         run_svgo(svgo, path, config)
     else:
         print(f"Note: svgo is not on PATH, so {path} is not minified. {INSTALL}", file=sys.stderr)
+
+
+def minify(paths):
+    """Minifies SVGs in place, as a redraw does."""
+    svgo = find_svgo()
+    if not svgo:
+        raise LinocutError(f"svgo is not on PATH. {INSTALL}")
+    for path in paths:
+        # This fails for a missing file and for a folder. SVGO takes folders
+        # too, and would minify every SVG in them.
+        read_text(path)
+    for path in paths:
+        before = os.path.getsize(path)
+        run_svgo(svgo, path, KEEP_PATHS)
+        print(f"{path}: {before} -> {os.path.getsize(path)} bytes")

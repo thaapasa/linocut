@@ -6,9 +6,13 @@ import sys
 from importlib.metadata import version
 
 from linocut.colors import parse_color
+from linocut.compare import compare
 from linocut.config import REFERENCE, read_config
 from linocut.errors import LinocutError
+from linocut.minify import minify
+from linocut.paths import list_paths, show_path
 from linocut.redraw import redraw
+from linocut.starting_config import init
 from linocut.trace import trace
 
 
@@ -109,12 +113,124 @@ def add_trace(commands):
     parser.set_defaults(command=run_trace)
 
 
+def run_init(args):
+    init(args.source, args.config, args.colors)
+
+
+def add_init(commands):
+    parser = commands.add_parser(
+        "init",
+        help="write a starting config for redraw",
+        description="Finds the main colors of an image and writes a config for linocut redraw. The darkest "
+        "color becomes the outline.",
+    )
+    parser.add_argument("source", help="a PNG with a transparent background, or an SVG")
+    parser.add_argument("config", metavar="config.json")
+    parser.add_argument(
+        "--colors",
+        type=number(int, 1),
+        default=6,
+        metavar="N",
+        help="number of colors to find (default: %(default)s)",
+    )
+    parser.set_defaults(command=run_init)
+
+
+def run_paths(args):
+    if args.show is None:
+        list_paths(args.source)
+    else:
+        show_path(args.source, *args.show)
+
+
+class ShowPath(argparse.Action):
+    """Checks the number of a path and the name of the image to write."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        try:
+            values[0] = number(int, 0)(values[0])
+        except argparse.ArgumentTypeError as e:
+            raise argparse.ArgumentError(self, str(e)) from None
+        setattr(namespace, self.dest, values)
+
+
+def add_paths(commands):
+    parser = commands.add_parser(
+        "paths",
+        help="list the paths of an SVG, for recolor in a config",
+        description="Lists the paths of an SVG with their fills, for recolor in a config.",
+    )
+    parser.add_argument("source", metavar="source.svg")
+    parser.add_argument(
+        "--show",
+        nargs=2,
+        action=ShowPath,
+        metavar=("N", "out.png"),
+        help="render the SVG at twice its size instead, with path N in magenta",
+    )
+    parser.set_defaults(command=run_paths)
+
+
+def run_minify(args):
+    minify(args.svg)
+
+
+def add_minify(commands):
+    parser = commands.add_parser(
+        "minify",
+        help="minify SVGs as a redraw does",
+        description="Minifies SVGs in place with SVGO, as a redraw does. The paths and the ids stay.",
+    )
+    parser.add_argument("svg", nargs="+")
+    parser.set_defaults(command=run_minify)
+
+
+def run_compare(args):
+    compare(args.a, args.b, args.output, args.width, args.crop)
+
+
+def crop_box(text):
+    try:
+        x0, y0, x1, y1 = (number(float, 0)(value) for value in text.split(","))
+    except (ValueError, argparse.ArgumentTypeError):
+        raise argparse.ArgumentTypeError(f"{text!r} is not four numbers such as 150,150,300,300") from None
+    if x0 >= x1 or y0 >= y1:
+        raise argparse.ArgumentTypeError(f"{text!r} is empty. The order is X0,Y0,X1,Y1")
+    return x0, y0, x1, y1
+
+
+def add_compare(commands):
+    parser = commands.add_parser(
+        "compare",
+        help="show two images side by side",
+        description="Shows two images side by side on blue, such as a source and its redraw. Each one is an "
+        "SVG or a raster image.",
+    )
+    parser.add_argument("a")
+    parser.add_argument("b")
+    parser.add_argument("output", metavar="out.png")
+    parser.add_argument(
+        "--width",
+        type=number(int, 1),
+        default=800,
+        metavar="PX",
+        help="width of each image (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--crop",
+        type=crop_box,
+        metavar="X0,Y0,X1,Y1",
+        help="show only this area, in the units of a",
+    )
+    parser.set_defaults(command=run_compare)
+
+
 def build_parser():
     parser = Parser(prog="linocut", description="Turns images into clean, layered SVGs.")
     parser.add_argument("--version", action="version", version=f"linocut {version('linocut')}")
     commands = parser.add_subparsers(title="commands", metavar="<command>")
-    add_redraw(commands)
-    add_trace(commands)
+    for add in (add_init, add_redraw, add_trace, add_paths, add_minify, add_compare):
+        add(commands)
     return parser
 
 

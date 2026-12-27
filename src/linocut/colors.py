@@ -7,6 +7,9 @@ import numpy as np
 
 from linocut.errors import LinocutError
 
+# The background of images for checking a result. It shows holes and stray edges.
+BLUE = "#50a0dc"
+
 
 def parse_color(text):
     """Returns the color as #rrggbb. The input can lack the #."""

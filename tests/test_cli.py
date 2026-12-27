@@ -20,3 +20,10 @@ def test_usage_error_is_one_line(capsys):
         main(["--nope"])
     assert e.value.code == 2
     assert capsys.readouterr().err.count("\n") == 1
+
+
+@pytest.mark.parametrize("command", ["init", "redraw", "trace", "paths", "minify", "compare"])
+def test_every_command_has_help(cli, command):
+    code, out, _ = cli(command, "--help")
+    assert code == 0
+    assert out.startswith(f"usage: linocut {command}")
