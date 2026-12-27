@@ -40,6 +40,18 @@ def number(kind, low, high=math.inf):
     return parse
 
 
+def output(extension):
+    """An argument type for a file to write. The extension is checked, because a
+    wrong one is usually another file that the command would write over."""
+
+    def parse(text):
+        if not text.lower().endswith(extension):
+            raise argparse.ArgumentTypeError(f"{text!r} doesn't end in {extension}")
+        return text
+
+    return parse
+
+
 def palette(text):
     try:
         return [parse_color(color.strip()) for color in text.split(",")]
@@ -81,7 +93,7 @@ def add_trace(commands):
         description="Traces an image to an SVG with VTracer.",
     )
     parser.add_argument("input", help="a raster image, such as a PNG or a JPEG")
-    parser.add_argument("output", metavar="output.svg")
+    parser.add_argument("output", metavar="output.svg", type=output(".svg"))
     parser.add_argument(
         "--palette",
         type=palette,
@@ -114,7 +126,7 @@ def add_trace(commands):
 
 
 def run_init(args):
-    init(args.source, args.config, args.colors)
+    init(args.source, args.config, args.colors, args.force)
 
 
 def add_init(commands):
@@ -125,7 +137,7 @@ def add_init(commands):
         "color becomes the outline.",
     )
     parser.add_argument("source", help="a PNG with a transparent background, or an SVG")
-    parser.add_argument("config", metavar="config.json")
+    parser.add_argument("config", metavar="config.json", type=output(".json"))
     parser.add_argument(
         "--colors",
         type=number(int, 1),
@@ -133,6 +145,7 @@ def add_init(commands):
         metavar="N",
         help="number of colors to find (default: %(default)s)",
     )
+    parser.add_argument("--force", action="store_true", help="write over an existing config")
     parser.set_defaults(command=run_init)
 
 
@@ -148,7 +161,7 @@ class ShowPath(argparse.Action):
 
     def __call__(self, parser, namespace, values, option_string=None):
         try:
-            values[0] = number(int, 0)(values[0])
+            values = [number(int, 0)(values[0]), output(".png")(values[1])]
         except argparse.ArgumentTypeError as e:
             raise argparse.ArgumentError(self, str(e)) from None
         setattr(namespace, self.dest, values)
@@ -208,7 +221,7 @@ def add_compare(commands):
     )
     parser.add_argument("a")
     parser.add_argument("b")
-    parser.add_argument("output", metavar="out.png")
+    parser.add_argument("output", metavar="out.png", type=output(".png"))
     parser.add_argument(
         "--width",
         type=number(int, 1),

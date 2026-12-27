@@ -8,7 +8,9 @@ Commands that help with [redrawing](redraw.md) an image.
       that `linocut redraw` accepts.
 - [x] The darkest color is the first layer, named `outline`. The others follow from the largest area
       to the smallest, named `fill1`, `fill2` and so on.
-- [x] `--colors` sets the number of colors.
+- [x] `--colors` sets the highest number of colors. Each color is in the config once.
+- [x] If the config exists, the command fails and the file stays as it is. With `--force`, the
+      command writes over it.
 - [x] The config writes its SVG next to itself, with the same name. If the source has that name, the
       SVG gets another name.
 - [x] The command prints each color with its share of the image.
@@ -33,8 +35,3 @@ Commands that help with [redrawing](redraw.md) an image.
 - [x] `--width` sets the width of each image in the result.
 - [x] `--crop X0,Y0,X1,Y1` zooms in on an area, in the units of the first image.
 - [x] A crop that isn't four numbers, is empty or lies outside an image is an error.
-
-## Open questions
-
-- Should `init` refuse to overwrite an existing config? It overwrites it without asking, which loses
-  edits made by hand.

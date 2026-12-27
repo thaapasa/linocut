@@ -21,6 +21,8 @@ How Linocut is installed, and what its commands have in common.
 ## Files and errors
 
 - [x] Commands create the missing folders of their output files.
+- [x] An output file must have the right extension: `.json`, `.svg` or `.png`. This protects other
+      files from a mix-up in the arguments.
 - [x] An error that the user can fix, such as a missing file, an image that can't be read or bad
       JSON, prints one line to stderr. The command exits with a code other than 0 and shows no
       traceback.

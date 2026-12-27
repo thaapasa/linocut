@@ -1,5 +1,6 @@
 import json
 import os
+import re
 
 import cv2
 import numpy as np
@@ -49,12 +50,45 @@ def test_init_does_not_point_the_output_at_the_source(cli):
     assert json.loads(read("art.json"))["out"] == "art-redrawn.svg"
 
 
+def test_init_keeps_an_existing_config(cli, cli_error):
+    draw_face()
+    write("face.json", "mine")
+    assert "face.json exists. To write over it, use --force" in cli_error("init", "face.png", "face.json")
+    assert read("face.json") == "mine"
+    assert cli("init", "face.png", "face.json", "--force")[0] == 0
+    assert "layers" in read("face.json")
+
+
+def test_init_writes_each_color_once(cli):
+    draw_face(hair=False)
+    _, out, _ = cli("init", "face.png", "face.json")
+    assert len(json.loads(read("face.json"))["layers"]) == 2
+    assert sum(float(share) for share in re.findall(r"([\d.]+) %", out)) == pytest.approx(100, abs=0.2)
+
+
+@pytest.mark.parametrize(
+    ("command", "ending"),
+    [
+        (("init", "a.png", "kept.svg"), ".json"),
+        (("init", "a.png", "kept.svg", "--force"), ".json"),
+        (("trace", "a.png", "a.png"), ".svg"),
+        (("paths", "kept.svg", "--show", 1, "kept.svg"), ".png"),
+        (("compare", "a.png", "a.png", "kept.svg"), ".png"),
+    ],
+)
+def test_output_has_the_right_extension(cli_error, command, ending):
+    draw_face("a.png")
+    write("kept.svg")
+    assert f"doesn't end in {ending}" in cli_error(*command)
+    assert read("kept.svg") == SVG
+
+
 def test_init_errors(cli_error):
     assert "face.png: No such file" in cli_error("init", "face.png", "face.json")
     draw_face()
     assert "'0' is not a whole number at least 1" in cli_error("init", "face.png", "a.json", "--colors", 0)
     cv2.imwrite("empty.png", np.zeros((5, 5, 4), np.uint8))
-    assert "empty.png has 0 opaque pixels" in cli_error("init", "empty.png", "a.json")
+    assert "empty.png has no opaque pixels" in cli_error("init", "empty.png", "a.json")
     assert not os.path.exists("a.json")
 
 
