@@ -1,4 +1,6 @@
 {
+  // Brilliant writes these files.
+  "ignorePatterns": ["design/**"],
   "overrides": [
     {
       "files": ["*.md"],

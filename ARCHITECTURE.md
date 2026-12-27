@@ -2,7 +2,9 @@
 
 Linocut is a Python package with one command, `linocut`. The code is in `src/linocut/`. `cli.py`
 parses the arguments, and each command has a module of its own. The commands share the modules for
-files, images, SVGs and minifying. The requirements are in [specs/](specs/README.md).
+files, images, SVGs and minifying. The requirements are in [specs/](specs/README.md), and the
+sources of the icon and the social preview images are in
+[design/Linocut/](design/Linocut/README.md).
 
 ## How a redraw works
 

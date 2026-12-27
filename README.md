@@ -1,5 +1,7 @@
 # Linocut
 
+<img src="assets/icon/linocut.svg" alt="Linocut icon: a gouge carving a leaf" width="128" height="128">
+
 Linocut is a command-line tool that turns images into clean, layered SVGs. It has two ways to do it:
 
 - `linocut redraw` makes an SVG that is easy to edit and recolor. It draws one silhouette in the

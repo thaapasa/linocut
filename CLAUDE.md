@@ -23,6 +23,8 @@ The CI workflow runs the same checks. Run them before you commit.
 - `specs/`: the requirements.
 - `skills/linocut/`: the skill that teaches agents to use Linocut. When you change a command or the
   workflow in the README, update it too.
+- `design/`: the Brilliant project with the sources of the icon and the social preview images.
+- `assets/`: the exported icon and social preview images. See `assets/README.md`.
 
 ## Rules
 
@@ -34,6 +36,11 @@ The CI workflow runs the same checks. Run them before you commit.
 - For a problem that the user can fix, raise `LinocutError` with a message on one line that names
   the file or the setting.
 - Ruff and pytest are `uv` dev dependencies. Every other tool goes in `mise.toml`.
+
+## Design
+
+The icon and the social preview images are drawn in a Brilliant project. Structure:
+`design/Linocut/README.md`. Code reviews skip `design/`.
 
 ## Specs
 
