@@ -1,0 +1,30 @@
+# CLI and packaging
+
+How Linocut is installed, and what its commands have in common.
+
+## Installation
+
+- [ ] User can install the `linocut` command with
+      `uv tool install git+https://github.com/thaapasa/linocut`, or run it with `uvx` without
+      installing it.
+- [ ] Linocut works on Python 3.12 and later, from any folder. Rendering and tracing need no other
+      programs.
+- [ ] `linocut --version` prints the version. `--help` works for `linocut` and for every command.
+
+## SVGO
+
+- [ ] Linocut minifies with the `svgo` command from `PATH`.
+- [ ] If `svgo` is missing, `redraw` and `trace` still write the SVG and succeed. A note on stderr
+      says that the SVG is not minified and how to install SVGO.
+- [ ] An SVGO config in the current folder doesn't change the result.
+
+## Files and errors
+
+- [ ] Commands create the missing folders of their output files.
+- [ ] An error that the user can fix, such as a missing file, an image that can't be read or bad
+      JSON, prints one line to stderr. The command exits with a code other than 0 and shows no
+      traceback.
+
+## Open questions
+
+- Should Linocut also be published on PyPI?
