@@ -41,7 +41,10 @@ defaults.
 - [x] A config with a missing key, a value of the wrong type or out of its range, a bad color, a bad
       layer name, an unknown edge or an unknown layer in `covers` is an error that names the
       setting.
+- [x] A setting that Linocut doesn't know, such as a misspelled one, is an error. This also covers
+      the settings of a layer and of `lines`.
 - [x] A path number in `recolor` that the source doesn't have is an error.
+- [x] An `out` that doesn't end in `.svg` is an error.
 - [x] A config whose `out` is its own `src` is an error, because the redraw would destroy the
       source.
 - [x] A source with no opaque pixels is an error.
@@ -50,8 +53,3 @@ defaults.
 
 - Fixing shapes that are wrong in the source. A clean source gives a clean result.
 - Art that is painted with texture. Use [`linocut trace`](trace.md) for it.
-
-## Open questions
-
-- Should an unknown key in the config, such as a misspelled setting, give a warning or an error? It
-  is ignored without a message.

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from linocut.colors import parse_color
 from linocut.errors import LinocutError
 from linocut.files import read_json
+from linocut.svg import is_svg
 
 REFERENCE = """\
 The config is a JSON file. Paths in it are relative to the current folder, and
@@ -58,6 +59,9 @@ sizes are in pixels of the output unless the line says otherwise.
                             meet (1).
 """
 
+# The default of a setting that has none.
+REQUIRED = object()
+
 EDGES = ("top", "bottom", "left", "right")
 
 
@@ -105,16 +109,18 @@ class Settings:
     def __init__(self, raw, place=""):
         self.raw = raw
         self.place = place
+        self.known = set()
         if not isinstance(raw, dict):
             raise LinocutError(f"{place or 'The config'} must be an object")
 
     def label(self, key):
         return f"{self.place}.{key}" if self.place else key
 
-    def get(self, key, kind, expected, default=None):
-        """Returns the value. Without a default, the key is required."""
-        if key not in self.raw:
-            if default is None:
+    def get(self, key, kind, expected, default=REQUIRED):
+        """Returns the value, or the default if it is missing or null."""
+        self.known.add(key)
+        if self.raw.get(key) is None:
+            if default is REQUIRED:
                 raise LinocutError(f"{self.label(key)} is missing")
             return default
         value = self.raw[key]
@@ -122,8 +128,14 @@ class Settings:
             raise LinocutError(f"{self.label(key)} must be {expected}")
         return value
 
+    def check_unknown(self):
+        """Fails if the object has a key that no other method asked for."""
+        for key in self.raw:
+            if key not in self.known:
+                raise LinocutError(f"there is no setting named {self.label(key)}")
+
     def text(self, key):
-        value = self.get(key, str, "a text")
+        value = self.get(key, str, "a string")
         if not value:
             raise LinocutError(f"{self.label(key)} is empty")
         return value
@@ -140,9 +152,9 @@ class Settings:
         return value
 
     def texts(self, key):
-        values = self.get(key, list, "a list of texts", [])
+        values = self.get(key, list, "a list of strings", [])
         if not all(isinstance(v, str) for v in values):
-            raise LinocutError(f"{self.label(key)} must be a list of texts")
+            raise LinocutError(f"{self.label(key)} must be a list of strings")
         return values
 
     def color(self, value, key):
@@ -170,6 +182,7 @@ def parse_layers(settings):
                 covers=layer.texts("covers"),
             )
         )
+        layer.check_unknown()
     names = {layer.name for layer in layers}
     for i, layer in enumerate(layers):
         for name in layer.covers:
@@ -179,15 +192,18 @@ def parse_layers(settings):
 
 
 def parse_lines(settings):
-    if settings.raw.get("lines") is None:
+    raw = settings.get("lines", dict, "an object", None)
+    if raw is None:
         return None
-    lines = Settings(settings.raw["lines"], "lines")
-    return Lines(
+    lines = Settings(raw, "lines")
+    parsed = Lines(
         max_width=lines.number("maxWidth", 8, above=True),
         min_area=lines.number("minArea", 10),
         min_fill=lines.number("minFill", 0.85, high=1),
         overlap=lines.number("overlap", 1),
     )
+    lines.check_unknown()
+    return parsed
 
 
 def parse_recolor(settings):
@@ -205,11 +221,17 @@ def parse_config(raw):
     for edge in open_edges:
         if edge not in EDGES:
             raise LinocutError(f"openEdges: {edge!r} is not one of {', '.join(EDGES)}")
-    return Config(
+    out = settings.text("out")
+    if not is_svg(out):
+        raise LinocutError(f"out must be a file that ends in .svg, not {out}")
+    scale = settings.number("scale", 4, low=1)
+    if scale != int(scale):
+        raise LinocutError(f"scale must be a whole number, not {scale:g}")
+    config = Config(
         src=settings.text("src"),
-        out=settings.text("out"),
+        out=out,
         layers=parse_layers(settings),
-        scale=int(settings.number("scale", 4, low=1)),
+        scale=int(scale),
         smooth=settings.number("smooth", 0.75, above=True),
         min_line=settings.number("minLine", 1.5),
         edge=settings.number("edge", 1.5),
@@ -224,6 +246,8 @@ def parse_config(raw):
         recolor=parse_recolor(settings),
         lines=parse_lines(settings),
     )
+    settings.check_unknown()
+    return config
 
 
 def read_config(path):

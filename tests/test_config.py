@@ -20,6 +20,12 @@ def test_defaults():
     assert (lines.max_width, lines.min_area, lines.min_fill, lines.overlap) == (8, 10, 0.85, 1)
 
 
+def test_null_is_the_default():
+    empty = dict.fromkeys(["scale", "openEdges", "minify", "recolor", "lines"])
+    assert parse_config(raw(**empty)) == parse_config(raw())
+    assert parse_config(raw(scale=2.0)).scale == 2
+
+
 def test_reference_names_every_setting():
     with open(config.__file__) as f:
         code = f.read().split('"""\n', 2)[2]
@@ -32,6 +38,12 @@ def test_reference_names_every_setting():
 @pytest.mark.parametrize(
     ("settings", "message"),
     [
+        ({"smoth": 1}, "there is no setting named smoth"),
+        ({"layers": [{"name": "a", "color": "#ffffff", "edge": 0}]}, "no setting named layers[0].edge"),
+        ({"lines": {"width": 3}}, "no setting named lines.width"),
+        ({"src": None}, "src is missing"),
+        ({"out": "face.json"}, "out must be a file that ends in .svg, not face.json"),
+        ({"scale": 2.5}, "scale must be a whole number, not 2.5"),
         ({"src": ...}, "src is missing"),
         ({"out": ...}, "out is missing"),
         ({"layers": ...}, "layers is missing"),

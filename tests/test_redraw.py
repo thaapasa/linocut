@@ -303,8 +303,8 @@ def test_source_problems(cli_error):
     with open("bad.svg", "w") as f:
         f.write(SVG)
     assert "bad.svg has no path 3" in error(src="bad.svg", recolor={"3": HAIR})
-    os.mkdir("folder")
-    assert "folder: Is a directory" in error(out="folder")
+    os.mkdir("folder.svg")
+    assert "folder.svg: Is a directory" in error(out="folder.svg")
 
 
 @needs_svgo
