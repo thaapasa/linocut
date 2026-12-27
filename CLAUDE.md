@@ -21,6 +21,8 @@ The CI workflow runs the same checks. Run them before you commit.
 - `src/linocut/`: the package. `cli.py` has the arguments of every command.
 - `tests/`: pytest tests. They draw their images in code, so don't add image files.
 - `specs/`: the requirements.
+- `skills/linocut/`: the skill that teaches agents to use Linocut. When you change a command or the
+  workflow in the README, update it too.
 
 ## Rules
 

@@ -12,6 +12,12 @@ How Linocut is installed, and what its commands have in common.
       programs.
 - [x] `linocut --version` prints the version. `--help` works for `linocut` and for every command.
 
+## Agent skill
+
+- [x] The repository has an Agent Skill in `skills/linocut` that tells a coding agent when to use
+      Linocut, how to choose between `redraw` and `trace`, and how to check and improve a result.
+- [x] User can install the skill with `npx skills add thaapasa/linocut`.
+
 ## SVGO
 
 - [x] Linocut minifies with the `svgo` command from `PATH`. SVGO 3 and 4 both keep the `viewBox`.

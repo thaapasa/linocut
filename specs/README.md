@@ -37,4 +37,4 @@ After editing a spec, format it with oxfmt: `mise run format`.
 - [Redraw](redraw.md): redrawing an image as an SVG with one path per color.
 - [Trace](trace.md): tracing an image with VTracer.
 - [Helper commands](helpers.md): `init`, `paths`, `minify` and `compare`.
-- [CLI and packaging](cli.md): installation, errors, output files and SVGO.
+- [CLI and packaging](cli.md): installation, the agent skill, errors, output files and SVGO.

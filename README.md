@@ -41,6 +41,19 @@ Without it you get the same drawing in a larger file. Versions 3 and 4 work. SVG
 npm install -g svgo
 ```
 
+### Skill for coding agents
+
+[skills/linocut](skills/linocut/SKILL.md) is an [Agent Skill](https://agentskills.io) that teaches a
+coding agent, such as Claude Code, when and how to use Linocut. To install it with the
+[skills](https://github.com/vercel-labs/skills) command, which needs Node.js:
+
+```sh
+npx skills add thaapasa/linocut
+```
+
+You can also copy the `skills/linocut` folder to the skills folder of your agent, such as
+`~/.claude/skills`. The skill doesn't include the `linocut` command, so install that too.
+
 ## Quick start
 
 To trace an image:
