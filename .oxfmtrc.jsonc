@@ -1,0 +1,9 @@
+{
+  "overrides": [
+    {
+      "files": ["*.md"],
+      // The default, "preserve", never fixes long lines.
+      "options": { "proseWrap": "always" },
+    },
+  ],
+}

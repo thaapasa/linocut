@@ -1,0 +1,35 @@
+[tools]
+python = "3.14.11"
+uv = "0.14.0"
+# SVGO minifies the SVGs, and it needs Node.js.
+node = "26.15.1"
+"npm:svgo" = "4.1.0"
+# Formats the Markdown, JSON, YAML and TOML files.
+oxfmt = "0.84.0"
+
+[env]
+# Use the Python from mise.
+UV_PYTHON_PREFERENCE = "only-system"
+
+[hooks]
+postinstall = "uv sync"
+
+[tasks.lint]
+description = "Lint the Python code"
+run = "uv run ruff check"
+
+[tasks.format]
+description = "Format all files"
+run = ["uv run ruff format", "oxfmt"]
+
+[tasks."format:check"]
+description = "Check the format of all files"
+run = ["uv run ruff format --check", "oxfmt --check"]
+
+[tasks.test]
+description = "Run the tests"
+run = "uv run pytest"
+
+[tasks.build]
+description = "Build the wheel and the source package"
+run = "uv build"

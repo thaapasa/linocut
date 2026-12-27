@@ -1,0 +1,14 @@
+/.venv/
+/dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+.DS_Store
+.idea/
+.vscode/
+
+# Local settings
+*.local.md
+*.local.toml
+.claude/settings.local.json

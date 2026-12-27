@@ -1,0 +1,38 @@
+[project]
+name = "linocut"
+version = "0.1.0"
+description = "Turns images into clean, layered SVGs"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Tuukka Haapasalo" }]
+dependencies = [
+  "numpy>=2",
+  "opencv-python-headless>=4.11",
+  "potracer>=0.0.4",
+  "resvg_py>=0.6",
+  "vtracer>=1.1,<2",
+]
+
+[project.scripts]
+linocut = "linocut.cli:run"
+
+[project.urls]
+Repository = "https://github.com/thaapasa/linocut"
+
+[dependency-groups]
+dev = ["pytest>=9.2", "ruff>=0.17.8"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
