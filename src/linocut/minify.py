@@ -13,13 +13,15 @@ INSTALL = "To install it, run: npm install -g svgo"
 
 # Each layer and each line of a redraw is its own path, so paths must not
 # merge. The ids stay as written, because several SVGs can end up on one page.
+# SVGO 3 removes the viewBox by default. SVGO 4 doesn't, and only prints a
+# warning about the setting.
 KEEP_PATHS = """export default {
   multipass: true,
   floatPrecision: 1,
   plugins: [
     {
       name: 'preset-default',
-      params: { overrides: { mergePaths: false, cleanupIds: false } },
+      params: { overrides: { mergePaths: false, cleanupIds: false, removeViewBox: false } },
     },
   ],
 };
@@ -44,26 +46,35 @@ def run_svgo(svgo, path, config):
         config_file = os.path.join(tmp, "svgo.config.mjs")
         with open(config_file, "w") as f:
             f.write(config)
-        result = subprocess.run(
-            [svgo, "--quiet", "--config", config_file, "-i", path, "-o", path],
-            check=False,
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-        )
+        try:
+            result = subprocess.run(
+                [svgo, "--quiet", "--config", config_file, "-i", path, "-o", path],
+                check=False,
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+        except OSError as e:
+            raise LinocutError(f"svgo can't start: {e.strerror}") from None
     if result.returncode != 0:
         lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
-        reason = lines[0] if lines else f"exit code {result.returncode}"
+        # A warning can come before the error.
+        errors = [line for line in lines if "error" in line.lower()]
+        reason = (errors or lines or [f"exit code {result.returncode}"])[0]
         raise LinocutError(f"svgo can't minify {path}: {reason}")
 
 
 def minify_output(path, config):
-    """Minifies an SVG that a command wrote, if SVGO is installed."""
+    """Minifies an SVG that a command wrote. The SVG is complete without this,
+    so a problem with SVGO only gives a note."""
     svgo = find_svgo()
-    if svgo:
-        run_svgo(svgo, path, config)
-    else:
+    if not svgo:
         print(f"Note: svgo is not on PATH, so {path} is not minified. {INSTALL}", file=sys.stderr)
+        return
+    try:
+        run_svgo(svgo, path, config)
+    except LinocutError as e:
+        print(f"Note: {path} is not minified. {e}", file=sys.stderr)
 
 
 def minify(paths):

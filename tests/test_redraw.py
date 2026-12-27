@@ -260,6 +260,8 @@ def test_minify_keeps_every_path(cli):
     redraw(cli, lines={}, minify=...)
     assert os.path.getsize("face.svg") < os.path.getsize("plain.svg")
     assert classes() == ["c-outline", "c-skin", "c-hair", "c-outline"]
+    with open("face.svg") as f:
+        assert 'viewBox="0 0 100 80"' in f.read()
     assert np.abs(render("face.svg").astype(int) - render("plain.svg")).mean() < 0.5
 
 
@@ -270,6 +272,23 @@ def test_without_svgo_the_svg_is_not_minified(cli, no_svgo):
     assert "npm install -g svgo" in err and err.count("\n") == 1
     assert len(paths("face.svg")) == 3
     redraw(cli)
+
+
+def test_a_broken_svgo_only_gives_a_note(cli, cli_error, fake_svgo):
+    fake_svgo("echo 'mise ERROR No version is set for shim: svgo' >&2; exit 1")
+    draw_face()
+    code, out, err = cli("redraw", write_config(minify=True), "--debug")
+    assert code == 0
+    assert err.count("\n") == 1
+    assert err.startswith("Note: face.svg is not minified.") and "No version is set" in err
+    assert "segments" in out
+    assert os.path.exists("face.svg.labels.png")
+    assert len(paths("face.svg")) == 3
+    assert "No version is set" in cli_error("minify", "face.svg")
+    fake_svgo("", shebang="#!/no/such/program")
+    code, _, err = cli("trace", "face.png", "traced.svg")
+    assert (code, err.count("\n")) == (0, 1)
+    assert "svgo can't start" in err
 
 
 def test_source_is_not_overwritten(cli_error):

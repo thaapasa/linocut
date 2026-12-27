@@ -28,7 +28,7 @@ uvx --from git+https://github.com/thaapasa/linocut linocut --help
 ```
 
 Linocut minifies its SVGs with [SVGO](https://svgo.dev/), if the `svgo` command is on your `PATH`.
-Without it you get the same drawing in a larger file. SVGO needs Node.js:
+Without it you get the same drawing in a larger file. Versions 3 and 4 work. SVGO needs Node.js:
 
 ```sh
 npm install -g svgo

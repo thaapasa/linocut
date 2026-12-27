@@ -30,6 +30,20 @@ def no_svgo(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture
+def fake_svgo(tmp_path_factory, monkeypatch):
+    """Puts a shell script on PATH as svgo."""
+    folder = tmp_path_factory.mktemp("bin")
+    monkeypatch.setenv("PATH", str(folder))
+
+    def write(script, shebang="#!/bin/sh"):
+        svgo = folder / "svgo"
+        svgo.write_text(f"{shebang}\n{script}\n")
+        svgo.chmod(0o755)
+
+    return write
+
+
+@pytest.fixture
 def cli(capsys):
     """Runs a command. Returns its exit code, stdout and stderr."""
 
