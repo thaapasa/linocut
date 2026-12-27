@@ -99,5 +99,7 @@ def test_bad_source(cli_error):
     assert "face.png: No such file" in cli_error("trace", "face.png", "face.svg")
     with open("face.png", "w") as f:
         f.write("not an image")
-    assert "Can't trace face.png" in cli_error("trace", "face.png", "face.svg")
+    assert "Can't read face.png" in cli_error("trace", "face.png", "face.svg")
+    cv2.imwrite("face.png", np.zeros((20, 20, 4), np.uint8))
+    assert "face.png is fully transparent" in cli_error("trace", "face.png", "face.svg")
     assert not os.path.exists("face.svg")

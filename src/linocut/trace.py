@@ -6,6 +6,7 @@ import vtracer
 
 from linocut.errors import LinocutError
 from linocut.files import read_bytes, write_text
+from linocut.images import read_image
 from linocut.minify import DEFAULT_PLUGINS, minify_output
 
 
@@ -19,6 +20,9 @@ def trace(src, out, palette=None, max_colors=16, speckle=8, simplify=1.5):
         palette=palette,
         max_colors=None if palette else max_colors,
     )
+    # VTracer crashes on an image with nothing to trace.
+    if not read_image(src)[:, :, 3].any():
+        raise LinocutError(f"{src} is fully transparent")
     try:
         svg = vtracer.convert_bytes(read_bytes(src), config)
     except ValueError as e:

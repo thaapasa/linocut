@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pytest
 
 from linocut.cli import main
@@ -27,3 +30,13 @@ def test_every_command_has_help(cli, command):
     code, out, _ = cli(command, "--help")
     assert code == 0
     assert out.startswith(f"usage: linocut {command}")
+
+
+def test_closed_pipe_is_not_an_error(tmp_path):
+    svg = tmp_path / "many.svg"
+    svg.write_text("<svg>" + '<path d="M0 0z"/>' * 20000 + "</svg>")
+    command = [sys.executable, "-c", "from linocut.cli import run; run()", "paths", str(svg)]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        process.stdout.readline()
+        process.stdout.close()
+        assert process.stderr.read() == b""

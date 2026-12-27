@@ -2,6 +2,7 @@
 
 import argparse
 import math
+import os
 import sys
 from importlib.metadata import version
 
@@ -255,8 +256,14 @@ def main(argv=None):
         return 0
     try:
         args.command(args)
+        sys.stdout.flush()
     except LinocutError as e:
         print(f"linocut: error: {e}", file=sys.stderr)
+        return 1
+    except BrokenPipeError:
+        # The reader has closed the pipe, as head does. Python would show an
+        # error when it flushes the rest of the output on exit.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 1
     except OSError as e:
         message = f"{e.filename}: {e.strerror}" if e.filename else str(e)

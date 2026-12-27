@@ -12,4 +12,5 @@
 - [x] The SVG is minified with [SVGO](cli.md) and its default plugins.
 - [x] The command prints the path and the size of the SVG.
 - [x] A bad color or an option value out of its range is an error.
+- [x] An image that is fully transparent is an error.
 - [x] The output works as the source of a redraw.
