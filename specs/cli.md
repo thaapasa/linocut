@@ -4,10 +4,10 @@ How Linocut is installed, and what its commands have in common.
 
 ## Installation
 
-- [ ] User can install the `linocut` command with
+- [x] User can install the `linocut` command with
       `uv tool install git+https://github.com/thaapasa/linocut`, or run it with `uvx` without
       installing it.
-- [ ] Linocut works on Python 3.12 and later, from any folder. Rendering and tracing need no other
+- [x] Linocut works on Python 3.12 and later, from any folder. Rendering and tracing need no other
       programs.
 - [x] `linocut --version` prints the version. `--help` works for `linocut` and for every command.
 
