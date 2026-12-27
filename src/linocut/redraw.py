@@ -26,7 +26,7 @@ def load_source(src, scale, recolor=None):
         w, h = svg_size(text, src)
         if recolor:
             text = recolor_paths(text, recolor, src)
-        return render_svg(text, src, max(1, round(w * scale))), w, h
+        return render_svg(text, src, scale), w, h
     if recolor:
         raise LinocutError(f"recolor needs an SVG source, and {src} is not one")
     img = read_image(src)

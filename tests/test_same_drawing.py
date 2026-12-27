@@ -65,7 +65,7 @@ def measure(found):
     result = []
     for name, _, d in found:
         svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 220 190"><path d="{d}"/></svg>'
-        area = render_svg(svg, "path.svg", 880)[:, :, 3].sum() / 255 / 16
+        area = render_svg(svg, "path.svg", 4)[:, :, 3].sum() / 255 / 16
         low, high = bounds(d)
         result.append((name, d.count("M"), [*low, *high], area))
     return result

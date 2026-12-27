@@ -119,9 +119,11 @@ def bounds(d):
 
 def render(svg, width=100):
     from linocut.images import render_svg
+    from linocut.svg import svg_size
 
     with open(svg) as f:
-        return render_svg(f.read(), svg, width)
+        text = f.read()
+    return render_svg(text, svg, width / svg_size(text, svg)[0])
 
 
 def assert_color(pixel, color):

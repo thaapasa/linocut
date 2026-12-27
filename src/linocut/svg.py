@@ -35,33 +35,41 @@ def to_pixels(length):
     return float(m.group(1)) * UNITS[m.group(2)]
 
 
-def svg_size(text, name):
-    """Returns the width and the height of the frame. The name is for errors."""
+def view_box(text, name):
+    """Returns the left, the top, the width and the height of the frame. The
+    name is for errors."""
     m = ROOT_TAG.search(text)
     if not m:
         raise LinocutError(f"{name} is not an SVG")
-    view_box = attribute(m.group(0), "viewBox")
+    box = attribute(m.group(0), "viewBox")
     try:
-        if view_box is not None:
-            _, _, w, h = (float(v) for v in re.split(r"[\s,]+", view_box.strip()))
+        if box is not None:
+            x, y, w, h = (float(v) for v in re.split(r"[\s,]+", box.strip()))
         else:
             # VTracer writes no viewBox.
+            x = y = 0
             w, h = (to_pixels(attribute(m.group(0), key)) for key in ("width", "height"))
     except ValueError:
-        w = h = 0
+        x = y = w = h = 0
     if not (0 < w < float("inf") and 0 < h < float("inf")):
         raise LinocutError(f"{name} needs a viewBox, or a width and a height in a unit such as px or mm")
-    return w, h
+    return x, y, w, h
 
 
-def set_frame_size(text, w, h):
-    """Sets the width and the height of the SVG."""
+def svg_size(text, name):
+    """Returns the width and the height of the frame. The name is for errors."""
+    return view_box(text, name)[2:]
+
+
+def set_frame(text, box, width, height):
+    """Sets the viewBox, the width and the height of the SVG."""
 
     def change(m):
         tag = m.group(0)
-        for key in ("width", "height"):
+        for key in ("viewBox", "width", "height"):
             tag = re.sub(rf"\s{key}\s*=\s*{QUOTED}", "", tag)
-        return tag.replace("<svg", f'<svg width="{w}" height="{h}"', 1)
+        frame = f'viewBox="{" ".join(map(str, box))}" width="{width}" height="{height}"'
+        return tag.replace("<svg", f"<svg {frame}", 1)
 
     return ROOT_TAG.sub(change, text, count=1)
 

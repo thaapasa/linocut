@@ -15,7 +15,7 @@ def load_on_blue(path, width):
     if is_svg(path):
         text = read_text(path)
         own_width, _ = svg_size(text, path)
-        return render_svg(text, path, width, BLUE)[:, :, :3], own_width
+        return render_svg(text, path, width / own_width, BLUE)[:, :, :3], own_width
     img = read_image(path)
     h, own_width = img.shape[:2]
     size = (width, max(1, round(h * width / own_width)))

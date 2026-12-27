@@ -205,6 +205,29 @@ def test_svg_frame_is_the_view_box(cli, size):
         assert 'viewBox="0 0 100 80" width="100" height="80"' in f.read()
 
 
+@pytest.mark.parametrize(
+    "size",
+    [
+        'viewBox="0 0 20.25 200.75"',
+        'width="20.25" height="200.75"',
+        # At the default scale of 4, these widths are not whole pixels.
+        'viewBox="0 0 20.1 200"',
+        'width="20.37" height="200"',
+    ],
+)
+def test_fractional_size_does_not_stretch_the_drawing(cli, size):
+    with open("face-src.svg", "w") as f:
+        f.write(
+            f'<svg xmlns="http://www.w3.org/2000/svg" {size}>'
+            f'<path fill="{OUTLINE}" d="M2 10h16v180h-16z"/>'
+            f'<path fill="{SKIN}" d="M5 13h10v174h-10z"/></svg>'
+        )
+    redraw(cli, src="face-src.svg")
+    low, high = bounds(paths("face.svg")[0][2])
+    assert low == pytest.approx([2, 10], abs=0.15)
+    assert high == pytest.approx([18, 190], abs=0.15)
+
+
 def test_recolor_beats_css_classes(cli):
     with open("face-src.svg", "w") as f:
         style = f"<style>.a{{fill:{SKIN}}}</style>"
