@@ -12,6 +12,7 @@ from conftest import (
     SKIN,
     assert_color,
     bgra,
+    bounds,
     draw_face,
     needs_svgo,
     paths,
@@ -28,12 +29,6 @@ def redraw(cli, *options, **settings):
 
 def classes(svg="face.svg"):
     return [p[0] for p in paths(svg)]
-
-
-def bounds(d):
-    """The box around all the points of a path with absolute coordinates."""
-    points = np.array(re.findall(r"-?[\d.]+", d), float).reshape(-1, 2)
-    return points.min(0), points.max(0)
 
 
 def test_layers_become_paths_in_order(cli):
@@ -181,8 +176,57 @@ def test_svg_source_without_a_view_box(cli, cli_error):
     redraw(cli, src="face-src.svg")
     assert_color(render("face.svg")[40, 20], SKIN)
     with open("face-src.svg", "w") as f:
+        f.write(SVG.replace('viewBox="0 0 100 80"', 'width="75pt" height="60pt"'))
+    redraw(cli, src="face-src.svg")
+    assert_color(render("face.svg")[40, 20], SKIN)
+    with open("face-src.svg", "w") as f:
         f.write(SVG.replace('viewBox="0 0 100 80"', 'width="100%"'))
     assert "face-src.svg needs a viewBox" in cli_error("redraw", write_config(src="face-src.svg"))
+
+
+@pytest.mark.parametrize(
+    "size",
+    [
+        "",
+        'width="210mm" height="168mm"',
+        'width="80pt" height="64pt"',
+        'width="1em" height="1em"',
+        "width='24' height='24'",
+    ],
+)
+def test_svg_frame_is_the_view_box(cli, size):
+    with open("face-src.svg", "w") as f:
+        f.write(SVG.replace("<svg ", f"<svg {size} "))
+    redraw(cli, src="face-src.svg")
+    low, high = bounds(paths("face.svg")[0][2])
+    assert low == pytest.approx([10, 10], abs=0.5)
+    assert high == pytest.approx([90, 70], abs=0.5)
+    with open("face.svg") as f:
+        assert 'viewBox="0 0 100 80" width="100" height="80"' in f.read()
+
+
+def test_recolor_beats_css_classes(cli):
+    with open("face-src.svg", "w") as f:
+        style = f"<style>.a{{fill:{SKIN}}}</style>"
+        f.write(
+            SVG.replace(
+                f'fill="{SKIN}" d="M40', 'class="a" style="opacity:1; fill-rule:evenodd" d="M40'
+            ).replace("<path", style + "<path", 1)
+        )
+    redraw(cli, src="face-src.svg", recolor={"2": HAIR})
+    assert classes() == ["c-outline", "c-skin", "c-hair"]
+    assert_color(render("face.svg")[40, 50], HAIR)
+
+
+def test_images_that_an_svg_links_to(cli):
+    os.mkdir("art")
+    draw_face("art/linked.png")
+    with open("art/face.svg", "w") as f:
+        f.write(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><image href="linked.png" width="100" height="80"/></svg>'
+        )
+    redraw(cli, src="art/face.svg")
+    assert classes() == ["c-outline", "c-skin", "c-hair"]
 
 
 @pytest.mark.parametrize("kind", ["gray", "bgr", "16-bit"])

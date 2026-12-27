@@ -9,7 +9,8 @@ defaults.
 - [x] The source is a PNG with a transparent background, or an SVG. Other raster images and
       grayscale images work too, but an image without transparency gets an outline around the whole
       frame.
-- [x] An SVG source needs a `viewBox`, or a `width` and a `height` in pixels.
+- [x] An SVG source needs a `viewBox`, or a `width` and a `height` in a fixed unit such as px or mm.
+      If it has both, the `viewBox` is the frame.
 - [x] The paths in the config are relative to the current folder.
 - [x] Every setting except `src`, `out` and `layers` has a default.
 - [x] `recolor` gives new fills to paths of an SVG source, by the numbers that

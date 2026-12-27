@@ -131,8 +131,8 @@ If a layer has no outline at all, set `"edge": 0` and use its darkest fill as th
 - A fill that is as dark as the outline, such as black hair, merges with the outline.
 - A fine pattern, such as plaid, comes out as blotches.
 - A line path is a filled shape, not a stroke. To make a line thicker, you edit its shape.
-- `linocut paths` reads the fill from the path itself. If a group sets the color, the list shows
-  black.
+- `linocut paths` reads the fill from the path itself. If a group or a CSS class sets the color, the
+  list shows black.
 - A large, detailed image can take minutes. While you try settings, use `"scale": 2`.
 
 ## Development

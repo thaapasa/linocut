@@ -97,6 +97,12 @@ def paths(svg):
     return [tuple(re.search(rf'\s{k}="([^"]*)"', t).group(1) for k in ("class", "fill", "d")) for t in tags]
 
 
+def bounds(d):
+    """The box around all the points of a path with absolute coordinates."""
+    points = np.array(re.findall(r"-?[\d.]+", d), float).reshape(-1, 2)
+    return points.min(0), points.max(0)
+
+
 def render(svg, width=100):
     from linocut.images import render_svg
 

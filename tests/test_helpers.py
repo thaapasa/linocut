@@ -69,6 +69,12 @@ def test_paths(cli):
     ]
 
 
+def test_paths_show_beats_css_classes(cli):
+    write("art.svg", SVG.replace("<path id", "<style>.c-a{fill:red}</style><path id"))
+    cli("paths", "art.svg", "--show", 0, "show.png")
+    assert tuple(cv2.imread("show.png")[20, 20]) == (255, 0, 255)
+
+
 def test_paths_show(cli):
     write("art.svg")
     code, out, _ = cli("paths", "art.svg", "--show", 1, "new/show.png")

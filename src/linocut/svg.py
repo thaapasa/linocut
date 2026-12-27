@@ -8,8 +8,13 @@ import re
 
 from linocut.errors import LinocutError
 
+ROOT_TAG = re.compile(r"<svg\b[^>]*>")
 PATH_TAG = re.compile(r"<path\b[^>]*>")
 QUOTED = r"""(?:"([^"]*)"|'([^']*)')"""
+STYLE_FILL = re.compile(r"(?:^|(?<=;))\s*fill\s*:([^;]*)")
+
+# Pixels per unit, at the 96 pixels per inch of CSS.
+UNITS = {"": 1, "px": 1, "pt": 96 / 72, "pc": 16, "in": 96, "cm": 96 / 2.54, "mm": 96 / 25.4}
 
 
 def is_svg(path):
@@ -23,38 +28,57 @@ def attribute(tag, name):
     return m.group(1) if m.group(1) is not None else m.group(2)
 
 
+def to_pixels(length):
+    m = re.fullmatch(r"\s*([\d.]+(?:[eE][-+]?\d+)?)\s*([a-z]*)\s*", length or "")
+    if not m or m.group(2) not in UNITS:
+        raise ValueError(f"{length!r} is not an absolute length")
+    return float(m.group(1)) * UNITS[m.group(2)]
+
+
 def svg_size(text, name):
     """Returns the width and the height of the frame. The name is for errors."""
-    m = re.search(r"<svg\b[^>]*>", text)
+    m = ROOT_TAG.search(text)
     if not m:
         raise LinocutError(f"{name} is not an SVG")
     view_box = attribute(m.group(0), "viewBox")
-    if view_box is not None:
-        size = re.split(r"[\s,]+", view_box.strip())[2:]
-    else:
-        # VTracer writes no viewBox.
-        size = [(attribute(m.group(0), key) or "").removesuffix("px") for key in ("width", "height")]
     try:
-        w, h = (float(v) for v in size)
+        if view_box is not None:
+            _, _, w, h = (float(v) for v in re.split(r"[\s,]+", view_box.strip()))
+        else:
+            # VTracer writes no viewBox.
+            w, h = (to_pixels(attribute(m.group(0), key)) for key in ("width", "height"))
     except ValueError:
         w = h = 0
     if not (0 < w < float("inf") and 0 < h < float("inf")):
-        raise LinocutError(f"{name} needs a viewBox, or a width and a height in pixels")
+        raise LinocutError(f"{name} needs a viewBox, or a width and a height in a unit such as px or mm")
     return w, h
 
 
+def set_frame_size(text, w, h):
+    """Sets the width and the height of the SVG."""
+
+    def change(m):
+        tag = m.group(0)
+        for key in ("width", "height"):
+            tag = re.sub(rf"\s{key}\s*=\s*{QUOTED}", "", tag)
+        return tag.replace("<svg", f'<svg width="{w}" height="{h}"', 1)
+
+    return ROOT_TAG.sub(change, text, count=1)
+
+
 def path_fill(tag):
-    fill = attribute(tag, "fill")
-    if fill is None:
-        m = re.search(r"fill:\s*([^;\"']+)", tag)
-        fill = m.group(1) if m else "#000000"
-    return fill.strip()
+    m = STYLE_FILL.search(attribute(tag, "style") or "")
+    return (m.group(1) if m else attribute(tag, "fill") or "#000000").strip()
 
 
 def set_fill(tag, color):
-    tag = re.sub(rf"\sfill\s*=\s*{QUOTED}", "", tag)
-    tag = re.sub(r"fill:\s*[^;\"']+;?", "", tag)
-    return tag.replace("<path", f'<path fill="{color}"', 1)
+    """Sets the fill in the style of the path, because a rule for a CSS class
+    beats the fill attribute."""
+    style = STYLE_FILL.sub("", attribute(tag, "style") or "").strip("; ")
+    style = f"fill:{color};{style}".rstrip(";")
+    quote = "'" if '"' in style else '"'
+    tag = re.sub(rf"\sstyle\s*=\s*{QUOTED}", "", tag)
+    return tag.replace("<path", f"<path style={quote}{style}{quote}", 1)
 
 
 def recolor_paths(text, colors, name):

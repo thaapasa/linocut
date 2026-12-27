@@ -8,6 +8,7 @@ import resvg_py
 
 from linocut.errors import LinocutError
 from linocut.files import read_bytes, write_bytes
+from linocut.svg import set_frame_size, svg_size
 
 
 def decode(data):
@@ -33,11 +34,15 @@ def read_image(path):
 def render_svg(text, path, width, background=None):
     """Renders the text of an SVG as BGRA. The path is for errors, and for
     finding the images that the SVG links to."""
+    # The width and the height of the SVG can have another shape than its
+    # viewBox. The render would then have margins that the frame doesn't have.
+    text = set_frame_size(text, *svg_size(text, path))
     try:
         png = resvg_py.svg_to_bytes(
             svg_string=text,
             width=width,
             background=background,
+            dpi=96,
             resources_dir=os.path.dirname(os.path.abspath(path)),
         )
     except ValueError as e:
